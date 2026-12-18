@@ -25,7 +25,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
 
@@ -43,9 +43,22 @@ jobs:
           path: theos
           submodules: recursive
 
+      - name: Cache Homebrew
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/Homebrew
+            /opt/homebrew/Cellar
+          key: brew-${{ runner.os }}-${{ runner.arch }}-v1
+          restore-keys: |
+            brew-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Install tools
         run: |
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install dpkg ldid make
+          set -e
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
+          brew install dpkg ldid make || brew link --overwrite --force dpkg ldid make || true
           python3 -m pip install --break-system-packages git+https://github.com/asdfzxcvbn/pyzule-rw.git
 
       # Inputs reach the shell through the environment, never pasted into the script, so a link cannot run code.
@@ -59,7 +72,7 @@ jobs:
 
       - env:
           PIXIE: ${{ inputs.pixie && '1' || '0' }}
-          PATH: /opt/homebrew/opt/make/libexec/gnubin:${{ env.PATH }}
+          PATH: /opt/homebrew/opt/make/libexec/gnubin:/usr/local/opt/make/libexec/gnubin:${{ env.PATH }}
         run: make release PIXIE="$PIXIE"
 
       - uses: actions/upload-artifact@v5
