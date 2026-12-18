@@ -45,8 +45,7 @@ jobs:
 
       - name: Install tools
         run: |
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install dpkg ldid
-          command -v make >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install make
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install dpkg ldid make
           python3 -m pip install --break-system-packages git+https://github.com/asdfzxcvbn/pyzule-rw.git
 
       # Inputs reach the shell through the environment, never pasted into the script, so a link cannot run code.
@@ -60,6 +59,7 @@ jobs:
 
       - env:
           PIXIE: ${{ inputs.pixie && '1' || '0' }}
+          PATH: /opt/homebrew/opt/make/libexec/gnubin:${{ env.PATH }}
         run: make release PIXIE="$PIXIE"
 
       - uses: actions/upload-artifact@v5
