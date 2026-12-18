@@ -25,7 +25,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
 
@@ -45,7 +45,8 @@ jobs:
 
       - name: Install tools
         run: |
-          brew install make dpkg ldid
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install dpkg ldid
+          command -v make >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install make
           python3 -m pip install --break-system-packages git+https://github.com/asdfzxcvbn/pyzule-rw.git
 
       # Inputs reach the shell through the environment, never pasted into the script, so a link cannot run code.
